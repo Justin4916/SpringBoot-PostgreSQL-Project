@@ -1,5 +1,6 @@
 package org.example.springbootpractice.controller;
-
+import org.example.springbootpractice.dto.UserRequestDTO;
+import org.example.springbootpractice.dto.UserResponseDTO;
 import org.example.springbootpractice.model.User;
 import org.example.springbootpractice.service.UserService;
 import org.springframework.http.ResponseEntity;
@@ -18,20 +19,19 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<User> createUser(@RequestBody User user) {
-        return ResponseEntity.ok(service.createUser(user));
+    public ResponseEntity<UserResponseDTO> createUser(@RequestBody UserRequestDTO request) {
+        return ResponseEntity.ok(service.createUser(request));
     }
 
     @GetMapping
-    public List<User> getAllUsers() {
+    public List<UserResponseDTO> getAllUsers() {
         return service.getAllUsers();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable Long id) {
+    public ResponseEntity<UserResponseDTO> getUserById(@PathVariable Long id) {
 
-        User user = service.getUserById(id);
-
+        UserResponseDTO user = service.getUserById(id);
         if (user == null) {
             return ResponseEntity.notFound().build();
         }
@@ -40,12 +40,11 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(
+    public ResponseEntity<UserResponseDTO> updateUser(
             @PathVariable Long id,
-            @RequestBody User updatedUser) {
+            @RequestBody UserRequestDTO request) {
 
-        User user = service.updateUser(id, updatedUser);
-
+        UserResponseDTO user = service.updateUser(id, request);
         if (user == null) {
             return ResponseEntity.notFound().build();
         }

@@ -1,5 +1,6 @@
 package org.example.springbootpractice.service;
-
+import org.example.springbootpractice.dto.UserRequestDTO;
+import org.example.springbootpractice.dto.UserResponseDTO;
 import org.example.springbootpractice.model.User;
 import org.example.springbootpractice.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -15,28 +16,34 @@ public class UserService {
         this.repository = repository;
     }
 
-    public User createUser(User user) {
-        return repository.save(user);
+    public UserResponseDTO createUser(UserRequestDTO request) {
+        User user = new User(
+                request.getUsername(),
+                request.getEmail(),
+                request.getAge()
+        );
+        User saved = repository.save(user);
+        return mapToResponseDTO(saved);    }
+
+    public List<UserResponseDTO> getAllUsers() {
+        return repository.findAll().stream()
+                .map(this::mapToResponseDTO)
+                .toList();
     }
 
-    public List<User> getAllUsers() {
-        return repository.findAll();
+    public UserResponseDTO getUserById(Long id) {
+        return repository.findById(id)
+                .map(this::mapToResponseDTO)
+                .orElse(null);
     }
 
-    public User getUserById(Long id) {
-        return repository.findById(id).orElse(null);
-    }
-
-    public User updateUser(Long id, User updatedUser) {
+    public UserResponseDTO updateUser(Long id, UserRequestDTO request) {
 
         return repository.findById(id).map(user -> {
-
-            user.setUsername(updatedUser.getUsername());
-            user.setEmail(updatedUser.getEmail());
-            user.setAge(updatedUser.getAge());
-
-            return repository.save(user);
-
+            user.setUsername(request.getUsername());
+            user.setEmail(request.getEmail());
+            user.setAge(request.getAge());
+            return mapToResponseDTO(repository.save(user));
         }).orElse(null);
     }
 
@@ -48,5 +55,13 @@ public class UserService {
 
         repository.deleteById(id);
         return true;
+    }
+    private UserResponseDTO mapToResponseDTO(User user) {
+        return new UserResponseDTO(
+                user.getId(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getAge()
+        );
     }
 }
