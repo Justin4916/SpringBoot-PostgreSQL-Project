@@ -1,5 +1,6 @@
 package org.example.springbootpractice.controller;
-
+import org.example.springbootpractice.dto.PostRequestDTO;
+import org.example.springbootpractice.dto.PostResponseDTO;
 import org.example.springbootpractice.model.Post;
 import org.example.springbootpractice.service.PostService;
 import org.springframework.http.ResponseEntity;
@@ -18,11 +19,11 @@ public class PostController {
 
     // Create a post for a specific user
     @PostMapping("/users/{userId}/posts")
-    public ResponseEntity<Post> createPost(
+    public ResponseEntity<PostResponseDTO> createPost(
             @PathVariable Long userId,
-            @RequestBody Post post) {
+            @RequestBody PostRequestDTO request) {
 
-        Post created = service.createPost(userId, post);
+        PostResponseDTO created = service.createPost(userId, request);
         if (created == null) {
             return ResponseEntity.notFound().build();
         }
@@ -31,8 +32,8 @@ public class PostController {
 
     // Get all posts by a specific user
     @GetMapping("/users/{userId}/posts")
-    public ResponseEntity<List<Post>> getPostsByUser(@PathVariable Long userId) {
-        List<Post> posts = service.getPostsByUserId(userId);
+    public ResponseEntity<List<PostResponseDTO>> getPostsByUser(@PathVariable Long userId) {
+        List<PostResponseDTO> posts = service.getPostsByUserId(userId);
         if (posts == null) {
             return ResponseEntity.notFound().build();
         }
@@ -41,14 +42,14 @@ public class PostController {
 
     // Get every post across all users
     @GetMapping("/posts")
-    public List<Post> getAllPosts() {
+    public List<PostResponseDTO> getAllPosts() {
         return service.getAllPosts();
     }
 
     // Get one post by ID
     @GetMapping("/posts/{id}")
-    public ResponseEntity<Post> getPostById(@PathVariable Long id) {
-        Post post = service.getPostById(id);
+    public ResponseEntity<PostResponseDTO> getPostById(@PathVariable Long id) {
+        PostResponseDTO post = service.getPostById(id);
         if (post == null) {
             return ResponseEntity.notFound().build();
         }
@@ -57,11 +58,11 @@ public class PostController {
 
     // Update a post
     @PutMapping("/posts/{id}")
-    public ResponseEntity<Post> updatePost(
+    public ResponseEntity<PostResponseDTO> updatePost(
             @PathVariable Long id,
-            @RequestBody Post updatedPost) {
+            @RequestBody PostRequestDTO request) {
 
-        Post post = service.updatePost(id, updatedPost);
+        PostResponseDTO post = service.updatePost(id, request);
         if (post == null) {
             return ResponseEntity.notFound().build();
         }
