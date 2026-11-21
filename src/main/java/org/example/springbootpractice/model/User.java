@@ -11,7 +11,7 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+    private String password;
     private String username;
     private String email;
     private Integer age;
@@ -24,11 +24,28 @@ public class User {
     public User() {}
 
     public User(String username, String email, Integer age) {
+
+        this.username = username;
+
+        this.email = email;
+
+        this.age = age;
+
+    }
+
+    public User(String username, String email, Integer age, String password) {
         this.username = username;
         this.email = email;
         this.age = age;
+        this.password= password;
+    }
+    public String getPassword() {
+        return password;
     }
 
+    public void setPassword(String password) {
+        this.password = password;
+    }
     public Long getId() {
         return id;
     }
