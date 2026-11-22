@@ -1,48 +1,33 @@
-### 1. Create a User first (if you don't already have user ID 1)
-POST http://localhost:8080/users
+### Register
+POST http://localhost:8080/auth/register
 Content-Type: application/json
 
 {
-  "username": "justin",
-  "email": "justin@example.com",
-  "age": 22
+  "username": "alice",
+  "email": "alice@gmail.com",
+  "age": 20,
+  "password": "password123"
 }
 
-### 2. Create a Post for User 1
-POST http://localhost:8080/users/37/posts
+### Login
+POST http://localhost:8080/auth/login
 Content-Type: application/json
 
 {
-  "title": "My First Post",
-  "content": "Testing out Spring Boot and PostgreSQL!"
+  "username": "alice",
+  "password": "password123"
 }
 
-### 3. Create a Second Post for User 1
-POST http://localhost:8080/users/37/posts
-Content-Type: application/json
+### Get all users (authenticated)
+GET http://localhost:8080/users
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbGljZSIsImlhdCI6MTc5NTczNTM3MywiZXhwIjoxNzk1ODIxNzczfQ.UOtIw7d-9fyp1wcSnlQDLGIlBBL8O8LC639dqtYhSEs
 
-{
-  "title": "Second Update",
-  "content": "Everything is connected and saving to userdb."
-}
+### Get all users (unauthenticated)
+GET http://localhost:8080/users
 
-### 4. Get all Posts by User 1
-GET http://localhost:8080/users/37/posts
-
-### 5. Get ALL Posts across all users
+### Get all posts (authenticated)
 GET http://localhost:8080/posts
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbGljZSIsImlhdCI6MTc5NTczNTM3MywiZXhwIjoxNzk1ODIxNzczfQ.UOtIw7d-9fyp1wcSnlQDLGIlBBL8O8LC639dqtYhSEs
 
-### 6. Get a single Post by its ID
-GET http://localhost:8080/posts/1
-
-### 7. Update Post 1
-PUT http://localhost:8080/posts/1
-Content-Type: application/json
-
-{
-  "title": "Updated Post Title",
-  "content": "Edited the content of my first post."
-}
-
-### 8. Delete Post 1
-DELETE http://localhost:8080/posts/1
+### Get all posts (unauthenticated)
+GET http://localhost:8080/posts
