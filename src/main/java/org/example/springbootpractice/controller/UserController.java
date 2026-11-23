@@ -4,6 +4,7 @@ import org.example.springbootpractice.dto.UserResponseDTO;
 import org.example.springbootpractice.model.User;
 import org.example.springbootpractice.service.UserService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,11 +17,6 @@ public class UserController {
 
     public UserController(UserService service) {
         this.service = service;
-    }
-
-    @PostMapping
-    public ResponseEntity<UserResponseDTO> createUser(@RequestBody UserRequestDTO request) {
-        return ResponseEntity.ok(service.createUser(request));
     }
 
     @GetMapping
@@ -42,9 +38,10 @@ public class UserController {
     @PutMapping("/{id}")
     public ResponseEntity<UserResponseDTO> updateUser(
             @PathVariable Long id,
-            @RequestBody UserRequestDTO request) {
+            @RequestBody UserRequestDTO request,
+            Authentication authentication) {
 
-        UserResponseDTO user = service.updateUser(id, request);
+        UserResponseDTO user = service.updateUser(id, request, authentication.getName());
         if (user == null) {
             return ResponseEntity.notFound().build();
         }
@@ -53,9 +50,9 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteUser(@PathVariable Long id, Authentication authentication) {
 
-        if (!service.deleteUser(id)) {
+        if (!service.deleteUser(id, authentication.getName())) {
             return ResponseEntity.notFound().build();
         }
 

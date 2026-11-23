@@ -3,7 +3,9 @@ import org.example.springbootpractice.dto.UserRequestDTO;
 import org.example.springbootpractice.dto.UserResponseDTO;
 import org.example.springbootpractice.model.User;
 import org.example.springbootpractice.repository.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -15,15 +17,6 @@ public class UserService {
     public UserService(UserRepository repository) {
         this.repository = repository;
     }
-
-    public UserResponseDTO createUser(UserRequestDTO request) {
-        User user = new User(
-                request.getUsername(),
-                request.getEmail(),
-                request.getAge()
-        );
-        User saved = repository.save(user);
-        return mapToResponseDTO(saved);    }
 
     public List<UserResponseDTO> getAllUsers() {
         return repository.findAll().stream()
@@ -37,9 +30,20 @@ public class UserService {
                 .orElse(null);
     }
 
-    public UserResponseDTO updateUser(Long id, UserRequestDTO request) {
+    public UserResponseDTO updateUser(Long id, UserRequestDTO request, String currentUsername) {
 
         return repository.findById(id).map(user -> {
+            requireSelf(user, currentUsername);
+
+            if (!user.getUsername().equals(request.getUsername())
+                    && repository.existsByUsername(request.getUsername())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
+            }
+            if (!user.getEmail().equals(request.getEmail())
+                    && repository.existsByEmail(request.getEmail())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
+            }
+
             user.setUsername(request.getUsername());
             user.setEmail(request.getEmail());
             user.setAge(request.getAge());
@@ -47,14 +51,23 @@ public class UserService {
         }).orElse(null);
     }
 
-    public boolean deleteUser(Long id) {
+    public boolean deleteUser(Long id, String currentUsername) {
 
-        if (!repository.existsById(id)) {
+        User user = repository.findById(id).orElse(null);
+        if (user == null) {
             return false;
         }
 
-        repository.deleteById(id);
+        requireSelf(user, currentUsername);
+        repository.delete(user);
         return true;
+    }
+
+    // Users may only change or delete their own account
+    private void requireSelf(User user, String currentUsername) {
+        if (!user.getUsername().equals(currentUsername)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only modify your own account");
+        }
     }
     private UserResponseDTO mapToResponseDTO(User user) {
         return new UserResponseDTO(
