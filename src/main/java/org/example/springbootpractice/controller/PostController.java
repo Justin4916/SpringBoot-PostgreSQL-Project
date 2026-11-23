@@ -4,6 +4,7 @@ import org.example.springbootpractice.dto.PostResponseDTO;
 import org.example.springbootpractice.model.Post;
 import org.example.springbootpractice.service.PostService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,17 +18,13 @@ public class PostController {
         this.service = service;
     }
 
-    // Create a post for a specific user
-    @PostMapping("/users/{userId}/posts")
+    // Create a post as the logged-in user
+    @PostMapping("/posts")
     public ResponseEntity<PostResponseDTO> createPost(
-            @PathVariable Long userId,
-            @RequestBody PostRequestDTO request) {
+            @RequestBody PostRequestDTO request,
+            Authentication authentication) {
 
-        PostResponseDTO created = service.createPost(userId, request);
-        if (created == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(created);
+        return ResponseEntity.ok(service.createPost(authentication.getName(), request));
     }
 
     // Get all posts by a specific user
@@ -60,9 +57,10 @@ public class PostController {
     @PutMapping("/posts/{id}")
     public ResponseEntity<PostResponseDTO> updatePost(
             @PathVariable Long id,
-            @RequestBody PostRequestDTO request) {
+            @RequestBody PostRequestDTO request,
+            Authentication authentication) {
 
-        PostResponseDTO post = service.updatePost(id, request);
+        PostResponseDTO post = service.updatePost(id, request, authentication.getName());
         if (post == null) {
             return ResponseEntity.notFound().build();
         }
@@ -71,8 +69,8 @@ public class PostController {
 
     // Delete a post
     @DeleteMapping("/posts/{id}")
-    public ResponseEntity<Void> deletePost(@PathVariable Long id) {
-        if (!service.deletePost(id)) {
+    public ResponseEntity<Void> deletePost(@PathVariable Long id, Authentication authentication) {
+        if (!service.deletePost(id, authentication.getName())) {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.noContent().build();

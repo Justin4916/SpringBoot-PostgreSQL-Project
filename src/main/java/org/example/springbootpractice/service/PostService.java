@@ -5,8 +5,10 @@ import org.example.springbootpractice.model.Post;
 import org.example.springbootpractice.model.User;
 import org.example.springbootpractice.repository.PostRepository;
 import org.example.springbootpractice.repository.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -21,11 +23,10 @@ public class PostService {
         this.userRepository = userRepository;
     }
 
-    public PostResponseDTO createPost(Long userId, PostRequestDTO request) {
-        User user = userRepository.findById(userId).orElse(null);
-        if (user == null) {
-            return null;
-        }
+    // Creates a post authored by the logged-in user
+    public PostResponseDTO createPost(String currentUsername, PostRequestDTO request) {
+        User user = userRepository.findByUsername(currentUsername)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         Post post = new Post(request.getTitle(), request.getContent(), user);
         Post saved = postRepository.save(post);
         return mapToResponseDTO(saved);
@@ -50,22 +51,33 @@ public class PostService {
                 .map(this::mapToResponseDTO)
                 .orElse(null);    }
     @Transactional
-    public PostResponseDTO updatePost(Long id, PostRequestDTO request) {
+    public PostResponseDTO updatePost(Long id, PostRequestDTO request, String currentUsername) {
         Post existing = postRepository.findById(id).orElse(null);
         if (existing == null) {
             return null;
         }
+        requireAuthor(existing, currentUsername);
         existing.setTitle(request.getTitle());
         existing.setContent(request.getContent());
         return mapToResponseDTO(postRepository.save(existing));
     }
 
-    public boolean deletePost(Long id) {
-        if (!postRepository.existsById(id)) {
+    @Transactional
+    public boolean deletePost(Long id, String currentUsername) {
+        Post existing = postRepository.findById(id).orElse(null);
+        if (existing == null) {
             return false;
         }
-        postRepository.deleteById(id);
+        requireAuthor(existing, currentUsername);
+        postRepository.delete(existing);
         return true;
+    }
+
+    // Only the post's author may change or delete it
+    private void requireAuthor(Post post, String currentUsername) {
+        if (!post.getUser().getUsername().equals(currentUsername)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only modify your own posts");
+        }
     }
     private PostResponseDTO mapToResponseDTO(Post post) {
         Long authorId = post.getUser() != null ? post.getUser().getId() : null;
