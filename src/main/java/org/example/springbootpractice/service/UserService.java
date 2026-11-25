@@ -25,42 +25,37 @@ public class UserService {
     }
 
     public UserResponseDTO getUserById(Long id) {
-        return repository.findById(id)
-                .map(this::mapToResponseDTO)
-                .orElse(null);
+        return mapToResponseDTO(findUser(id));
     }
 
     public UserResponseDTO updateUser(Long id, UserRequestDTO request, String currentUsername) {
+        User user = findUser(id);
+        requireSelf(user, currentUsername);
 
-        return repository.findById(id).map(user -> {
-            requireSelf(user, currentUsername);
-
-            if (!user.getUsername().equals(request.getUsername())
-                    && repository.existsByUsername(request.getUsername())) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
-            }
-            if (!user.getEmail().equals(request.getEmail())
-                    && repository.existsByEmail(request.getEmail())) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
-            }
-
-            user.setUsername(request.getUsername());
-            user.setEmail(request.getEmail());
-            user.setAge(request.getAge());
-            return mapToResponseDTO(repository.save(user));
-        }).orElse(null);
-    }
-
-    public boolean deleteUser(Long id, String currentUsername) {
-
-        User user = repository.findById(id).orElse(null);
-        if (user == null) {
-            return false;
+        if (!user.getUsername().equals(request.getUsername())
+                && repository.existsByUsername(request.getUsername())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
+        }
+        if (!user.getEmail().equals(request.getEmail())
+                && repository.existsByEmail(request.getEmail())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
         }
 
+        user.setUsername(request.getUsername());
+        user.setEmail(request.getEmail());
+        user.setAge(request.getAge());
+        return mapToResponseDTO(repository.save(user));
+    }
+
+    public void deleteUser(Long id, String currentUsername) {
+        User user = findUser(id);
         requireSelf(user, currentUsername);
         repository.delete(user);
-        return true;
+    }
+
+    private User findUser(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
     }
 
     // Users may only change or delete their own account

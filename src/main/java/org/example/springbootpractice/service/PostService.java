@@ -39,7 +39,7 @@ public class PostService {
     @Transactional(readOnly = true)
     public List<PostResponseDTO> getPostsByUserId(Long userId) {
         if (!userRepository.existsById(userId)) {
-            return null;
+            throw notFound("User");
         }
         return postRepository.findByUserId(userId).stream()
                 .map(this::mapToResponseDTO)
@@ -47,15 +47,11 @@ public class PostService {
 
     @Transactional(readOnly = true)
     public PostResponseDTO getPostById(Long id) {
-        return postRepository.findById(id)
-                .map(this::mapToResponseDTO)
-                .orElse(null);    }
+        return mapToResponseDTO(findPost(id));
+    }
     @Transactional
     public PostResponseDTO updatePost(Long id, PostRequestDTO request, String currentUsername) {
-        Post existing = postRepository.findById(id).orElse(null);
-        if (existing == null) {
-            return null;
-        }
+        Post existing = findPost(id);
         requireAuthor(existing, currentUsername);
         existing.setTitle(request.getTitle());
         existing.setContent(request.getContent());
@@ -63,14 +59,18 @@ public class PostService {
     }
 
     @Transactional
-    public boolean deletePost(Long id, String currentUsername) {
-        Post existing = postRepository.findById(id).orElse(null);
-        if (existing == null) {
-            return false;
-        }
+    public void deletePost(Long id, String currentUsername) {
+        Post existing = findPost(id);
         requireAuthor(existing, currentUsername);
         postRepository.delete(existing);
-        return true;
+    }
+
+    private Post findPost(Long id) {
+        return postRepository.findById(id).orElseThrow(() -> notFound("Post"));
+    }
+
+    private static ResponseStatusException notFound(String what) {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, what + " not found");
     }
 
     // Only the post's author may change or delete it

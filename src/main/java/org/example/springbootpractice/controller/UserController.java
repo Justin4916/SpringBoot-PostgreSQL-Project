@@ -1,4 +1,6 @@
 package org.example.springbootpractice.controller;
+
+import jakarta.validation.Valid;
 import org.example.springbootpractice.dto.UserRequestDTO;
 import org.example.springbootpractice.dto.UserResponseDTO;
 import org.example.springbootpractice.model.User;
@@ -27,35 +29,22 @@ public class UserController {
     @GetMapping("/{id}")
     public ResponseEntity<UserResponseDTO> getUserById(@PathVariable Long id) {
 
-        UserResponseDTO user = service.getUserById(id);
-        if (user == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(user);
+        return ResponseEntity.ok(service.getUserById(id));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<UserResponseDTO> updateUser(
             @PathVariable Long id,
-            @RequestBody UserRequestDTO request,
+            @Valid @RequestBody UserRequestDTO request,
             Authentication authentication) {
 
-        UserResponseDTO user = service.updateUser(id, request, authentication.getName());
-        if (user == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(user);
+        return ResponseEntity.ok(service.updateUser(id, request, authentication.getName()));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id, Authentication authentication) {
 
-        if (!service.deleteUser(id, authentication.getName())) {
-            return ResponseEntity.notFound().build();
-        }
-
+        service.deleteUser(id, authentication.getName());
         return ResponseEntity.noContent().build();
     }
 }

@@ -1,4 +1,6 @@
 package org.example.springbootpractice.controller;
+
+import jakarta.validation.Valid;
 import org.example.springbootpractice.dto.PostRequestDTO;
 import org.example.springbootpractice.dto.PostResponseDTO;
 import org.example.springbootpractice.model.Post;
@@ -21,7 +23,7 @@ public class PostController {
     // Create a post as the logged-in user
     @PostMapping("/posts")
     public ResponseEntity<PostResponseDTO> createPost(
-            @RequestBody PostRequestDTO request,
+            @Valid @RequestBody PostRequestDTO request,
             Authentication authentication) {
 
         return ResponseEntity.ok(service.createPost(authentication.getName(), request));
@@ -30,11 +32,7 @@ public class PostController {
     // Get all posts by a specific user
     @GetMapping("/users/{userId}/posts")
     public ResponseEntity<List<PostResponseDTO>> getPostsByUser(@PathVariable Long userId) {
-        List<PostResponseDTO> posts = service.getPostsByUserId(userId);
-        if (posts == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(posts);
+        return ResponseEntity.ok(service.getPostsByUserId(userId));
     }
 
     // Get every post across all users
@@ -46,33 +44,23 @@ public class PostController {
     // Get one post by ID
     @GetMapping("/posts/{id}")
     public ResponseEntity<PostResponseDTO> getPostById(@PathVariable Long id) {
-        PostResponseDTO post = service.getPostById(id);
-        if (post == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(post);
+        return ResponseEntity.ok(service.getPostById(id));
     }
 
     // Update a post
     @PutMapping("/posts/{id}")
     public ResponseEntity<PostResponseDTO> updatePost(
             @PathVariable Long id,
-            @RequestBody PostRequestDTO request,
+            @Valid @RequestBody PostRequestDTO request,
             Authentication authentication) {
 
-        PostResponseDTO post = service.updatePost(id, request, authentication.getName());
-        if (post == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(post);
+        return ResponseEntity.ok(service.updatePost(id, request, authentication.getName()));
     }
 
     // Delete a post
     @DeleteMapping("/posts/{id}")
     public ResponseEntity<Void> deletePost(@PathVariable Long id, Authentication authentication) {
-        if (!service.deletePost(id, authentication.getName())) {
-            return ResponseEntity.notFound().build();
-        }
+        service.deletePost(id, authentication.getName());
         return ResponseEntity.noContent().build();
     }
 }
