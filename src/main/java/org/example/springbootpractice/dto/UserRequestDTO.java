@@ -1,9 +1,18 @@
 package org.example.springbootpractice.dto;
 
+import jakarta.validation.constraints.*;
+
 public class UserRequestDTO {
 
+    @NotBlank(message = "Username is required")
+    @Size(min = 3, max = 30, message = "Username must be 3-30 characters")
     private String username;
+    @NotBlank(message = "Email is required")
+    @Email(message = "Email must be valid")
     private String email;
+    @NotNull(message = "Age is required")
+    @Min(value = 13, message = "Age must be at least 13")
+    @Max(value = 120, message = "Age must be at most 120")
     private Integer age;
 
     public UserRequestDTO() {}

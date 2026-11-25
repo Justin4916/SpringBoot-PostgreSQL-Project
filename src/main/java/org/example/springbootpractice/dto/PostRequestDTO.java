@@ -1,8 +1,13 @@
 package org.example.springbootpractice.dto;
 
+import jakarta.validation.constraints.*;
+
 public class PostRequestDTO {
 
+    @NotBlank(message = "Title is required")
+    @Size(max = 200, message = "Title must be at most 200 characters")
     private String title;
+    @NotBlank(message = "Content is required")
     private String content;
 
     public PostRequestDTO() {}
